@@ -1,0 +1,37 @@
+ATEOBOTSTOREV2 - PAQUETE ADMINISTRATIVO REPARADO
+
+CAMBIOS
+1. El servidor ya no reactiva escuadras automáticamente al iniciar.
+   Las escuadras que estaban en ejecución pasan a estado 'stopped'; se
+   conservan los contadores, el historial y los UID asociados.
+2. Se añadieron GET /api/accounts y POST /api/accounts/delete para el panel
+   del propietario. La lista solo expone UID, nombre, región y estado de
+   reserva; nunca devuelve contraseñas ni otros campos privados.
+3. La eliminación de cuentas crea un respaldo fechado y escribe el JSON
+   mediante archivo temporal + os.replace.
+4. Se ocultaron controles de grupos, pausa y reanudación que esta versión
+   del servidor no implementaba, evitando botones que fallan al pulsarlos.
+5. protocol.py, movement.py, guild_glory.py y account_gen.py se conservaron
+   sin cambios respecto al ZIP original.
+
+LIMITES DE VERIFICACION
+- La compilación sintáctica de los módulos Python pasó.
+- No se pudo ejecutar una prueba HTTP real en este entorno porque Flask no
+  está instalado. Instala requirements.txt en Termux antes de iniciar.
+- No se ha verificado una conexión real con Free Fire. Los módulos del motor
+  se conservaron intactos; no se alteraron protocolos privados ni se afirma
+  que el emparejamiento o la partida automática estén reparados.
+
+SEGURIDAD
+- Este paquete no incluye guild_glory.db, accounts.json, .panel_secret,
+  archivos de respaldo ni scripts temporales de parcheo.
+- El primer arranque debe crear/configurar el propietario y añadir los datos
+  propios de cuentas en el entorno local. No compartas esos archivos.
+
+INICIO EN TERMUX
+  cd "/ruta/AteoBotStoreV2" || exit 1
+  python -m pip install -r requirements.txt
+  python server.py --host 127.0.0.1 --port 5000
+
+El servidor inicia con las escuadras detenidas. El lanzamiento manual desde
+el panel sigue siendo el único inicio de worker presente en esta versión.
