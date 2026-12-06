@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>ATEO BOT STORE | Command Center</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#142239;--line:#263650;--txt:#edf3ff;--muted:#91a2bd;--blue:#3988ff;--purple:#8b65ff;--green:#28d69a;--red:#ff647c;--gold:#ffc65c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17294b 0,transparent 42%),var(--bg);color:var(--txt);font:14px system-ui,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.wrap{max-width:1250px;margin:auto;padding:22px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);background:#101a2bf2;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 25px 80px #0008}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}
+.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-weight:1000;font-size:20px}
+h1{font-size:25px;margin:24px 0 5px}
+.sub{color:var(--muted);line-height:1.5}
+.field{margin:17px 0}
+label{display:block;color:#b8c7dc;font-size:12px;margin-bottom:7px}
+input,select{width:100%;background:#091321;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--txt);outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{border-radius:10px;padding:11px 15px;background:#23334c;color:var(--txt);font-weight:700}
+.btn.primary{background:linear-gradient(110deg,#287df0,#7657ed)}
+.btn.green{background:#12694e;color:#d8fff0}
+.btn.red{background:#64283a;color:#ffe4e9}
+.btn:disabled{opacity:.5;cursor:wait}
+.full{width:100%}
+.error{color:#ff91a2;min-height:20px;margin-top:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:24px}
+.userbar{display:flex;align-items:center;gap:12px;color:var(--muted)}
+h2{font-size:21px;margin:0 0 5px}
+h3{font-size:15px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
+.stat,.panel{background:linear-gradient(145deg,#142239,#0e1828);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
+.panel{margin-bottom:15px;min-width:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tab{padding:10px 14px;border-radius:10px;background:#142239;color:#b7c7df}
+.tab.active{background:#286bd0;color:white}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{padding:13px 0;border-bottom:1px solid #263650}
+.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#263750;color:#cfe0ff;font-size:11px}
+.pill.running{background:#124b3d;color:#8ff0c8}
+.pill.bad{background:#552638;color:#ffb5c2}
+.empty{color:var(--muted);padding:22px;text-align:center}
+.notice{color:var(--muted);font-size:12px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2b42;border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:10;max-width:90%;box-shadow:0 10px 35px #0008}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:480px){.wrap{padding:14px}.grid{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="login" class="login-wrap">
+ <div class="login-card">
+  <div class="brand"><div class="logo">A</div><div>ATEO BOT STORE<div class="muted">GUILD GLORY COMMAND CENTER</div></div></div>
+  <h1>Iniciar sesión</h1>
+  <p class="sub">Accede con tu cuenta de Guild Glory.</p>
+  <form id="loginForm">
+   <div class="field"><label>USUARIO</label><input id="username" autocomplete="username" required></div>
+   <div class="field"><label>CONTRASEÑA</label><input id="password" type="password" autocomplete="current-password" required></div>
+   <button class="btn primary full" id="loginBtn">ENTRAR AL PANEL</button>
+   <div id="loginError" class="error"></div>
+  </form>
+ </div>
+</section>
+
+<main id="app" class="wrap hidden">
+ <header>
+  <div class="brand"><div class="logo">A</div><div>ATEO BOT STORE<div class="muted">GUILD GLORY COMMAND CENTER</div></div></div>
+  <div class="userbar"><span id="who"></span><button class="btn" onclick="refreshAll()">Actualizar</button><button class="btn red" onclick="logout()">Salir</button></div>
+ </header>
+ <div class="row"><div><h2>Panel de control</h2><div class="muted">Gestión de escuadras y cuentas Guild Glory</div></div><span class="pill running" id="connection">CONECTADO</span></div>
+ <section class="grid">
+  <div class="stat"><small>USUARIO</small><strong id="statUser" style="font-size:18px">—</strong></div>
+  <div class="stat"><small>CRÉDITOS DISPONIBLES</small><strong id="statCredits">—</strong></div>
+  <div class="stat"><small>WORKERS ACTIVOS</small><strong id="statActive">—</strong><small id="statPoolDetail">Monitoreo local</small></div>
+  <div class="stat"><small>TIPO DE CUENTA</small><strong id="statRole" style="font-size:18px">—</strong></div>
+ </section>
+ <nav class="tabs">
+  <button class="tab active" data-tab="home" onclick="showTab('home',this)">Inicio</button>
+  <button class="tab" data-tab="squads" onclick="showTab('squads',this)">Escuadras</button>
+  <button class="tab" data-tab="history" onclick="showTab('history',this)">Historial</button>
+  <button class="tab" data-tab="transactions" onclick="showTab('transactions',this)">Créditos</button>
+  <button class="tab hidden" id="accountsTab" data-tab="accounts" onclick="showTab('accounts',this)">Cuentas</button>
+  <button class="tab hidden" id="adminTab" data-tab="admin" onclick="showTab('admin',this)">Administración</button>
+ </nav>
+
+ <section id="tab-home">
+  <div class="layout">
+   <div class="panel">
+    <h3>Crear nuevo grupo</h3>
+    <p class="notice">Cada solicitud reserva cuatro cuentas para un grupo. Las cuentas no se encienden hasta que pulses los botones del grupo.</p>
+    <form id="launchForm">
+     <div class="field"><label>ID DEL CLAN / GUILD</label><input id="clan" inputmode="numeric" minlength="5" maxlength="15" pattern="[0-9]{5,15}" placeholder="Ej. 3106116430" required></div>
+     <div class="formgrid">
+      <div class="field"><label>REGIÓN</label><select id="region">
+       <option>IND</option><option>BD</option><option>SG</option><option>BR</option><option>ME</option><option>US</option><option>NA</option><option>SAC</option><option>ID</option><option>VN</option><option>TH</option><option>PK</option><option>TW</option><option>RU</option>
+      </select></div>
+      <div class="field"><label>PREFIJO DE BOTS</label><input id="prefix" value="Glory" maxlength="10"></div>
+     </div>
+     <button class="btn primary full" id="launchBtn">CREAR GRUPO</button>
+    </form>
+    <p class="notice">Costo para usuario: 1 crédito por lanzamiento. La cuenta propietaria no consume créditos.</p>
+   </div>
+   <div class="panel"><h3>Escuadras en ejecución</h3><div id="homeActive" class="empty">Cargando...</div></div>
+  </div>
+ </section>
+
+ <section id="tab-squads" class="hidden">
+  <div class="panel" id="groupPanel">
+   <div class="row">
+    <h3>Grupos reservados</h3>
+    <button class="btn" onclick="loadGroups()">Actualizar grupos</button>
+   </div>
+   <div class="muted">Enciende las cuatro cuentas del grupo. El motor comenzará cuando las cuatro estén conectadas.</div>
+   <div id="groupsList" class="empty">Cargando grupos...</div>
+  </div>
+  <div class="panel">
+   <div class="row"><h3>Escuadras activas</h3><button class="btn" onclick="loadActive()">Actualizar</button></div>
+   <div id="activeList" class="empty">Cargando...</div>
+  </div>
+ </section>
+ <section id="tab-history" class="hidden">
+  <div class="panel"><div class="row"><h3>Historial de escuadras</h3><button class="btn" onclick="loadHistory()">Actualizar</button></div><div id="historyList" class="empty">Cargando...</div></div>
+ </section>
+ <section id="tab-transactions" class="hidden">
+  <div class="panel"><div class="row"><h3>Movimientos de créditos</h3><button class="btn" onclick="loadTransactions()">Actualizar</button></div><div id="transactionsList" class="empty">Cargando...</div></div>
+ </section>
+ 
+ <section id="tab-accounts" class="hidden">
+  <div class="panel">
+   <div class="row">
+    <h3>Gestión de cuentas</h3>
+    <button class="btn" onclick="loadAccounts()">Actualizar</button>
+   </div>
+   <p class="notice">Solo el propietario puede administrar las cuentas. Las reservadas por grupos o escuadras están protegidas.</p>
+   <div class="field">
+    <label>BUSCAR POR UID</label>
+    <input id="accountSearch" placeholder="Escribe un UID..." oninput="renderAccounts()">
+   </div>
+   <div class="row">
+    <span id="accountCount" class="muted">Cargando...</span>
+    <button class="btn" onclick="selectVisibleAccounts()">Seleccionar visibles</button>
+   </div>
+   <div id="accountsList" class="empty">Cargando cuentas...</div>
+   <div class="row" style="margin-top:12px">
+    <span id="accountSelectedCount" class="muted">0 seleccionadas</span>
+    <button class="btn red" id="deleteAccountsBtn" onclick="deleteSelectedAccounts()" disabled>ELIMINAR SELECCIONADAS</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="tab-admin" class="hidden">
+  <div class="layout">
+   <div class="panel">
+    <h3>Crear usuario</h3>
+    <form id="createUserForm">
+     <div class="field"><label>USUARIO (3–24 caracteres)</label><input id="newUsername" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required></div>
+     <div class="field"><label>CONTRASEÑA (mínimo 6)</label><input id="newPassword" type="password" minlength="6" required></div>
+     <div class="field"><label>CRÉDITOS INICIALES</label><input id="newCredits" type="number" min="0" value="0" required></div>
+     <button class="btn primary full">CREAR USUARIO</button>
+    </form>
+   </div>
+   <div class="panel">
+    <h3>Ajustar créditos</h3>
+    <form id="creditForm">
+     <div class="field"><label>ID DEL USUARIO</label><input id="creditUserId" type="number" min="1" required></div>
+     <div class="field"><label>CANTIDAD (+ agregar / - descontar)</label><input id="creditDelta" type="number" min="-10000" max="10000" required></div>
+     <button class="btn green full">APLICAR AJUSTE</button>
+    </form>
+    <p class="notice">El ajuste queda registrado en las transacciones de Guild Glory.</p>
+   </div>
+  </div>
+  <div class="panel"><div class="row"><h3>Usuarios registrados</h3><button class="btn" onclick="loadUsers()">Actualizar</button></div><div id="usersList" class="tablewrap empty">Cargando...</div></div>
+ </section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("glory_token") || "";
+let currentUser = null;
+let toastTimer = null;
+
+function notify(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),3500)}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function number(v){return Number(v||0).toLocaleString("es-NI")}
+function date(v){if(!v)return "—";let n=Number(v);let d=new Date(n<1e12?n*1000:n);return isNaN(d)?esc(v):d.toLocaleString()}
+function status(s){let x=String(s||"unknown");let cls=["running","starting","creating_accounts","joining_guild"].includes(x)?"running":(x==="paused"?"paused":(["stopped","completed","failed","error"].includes(x)?"bad":""));return `<span class="pill ${cls}">${esc(x.replaceAll("_"," ").toUpperCase())}</span>`}
+async function api(path,method="GET",body=null){
+ const h={"Accept":"application/json"};if(token)h.Authorization="Bearer "+token;if(body!==null)h["Content-Type"]="application/json";
+ const r=await fetch(""+path,{method,headers:h,body:body===null?undefined:JSON.stringify(body),cache:"no-store"});
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){if(r.status===401){logout(false);throw Error("Sesión vencida. Inicia sesión nuevamente.")}throw Error(d.error||("Error HTTP "+r.status))}
+ return d;
+}
+async function autoLocalLogin(){
+ try{
+  const r=await fetch("/api/auth/local-session",{
+   method:"POST",
+   headers:{"Accept":"application/json"},
+   cache:"no-store"
+  });
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw Error(d.error||"No se pudo iniciar la sesión local");
+  token=d.token;
+  sessionStorage.setItem("glory_token",token);
+  await boot();
+ }catch(e){
+  $("login").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  $("loginError").textContent="Acceso automático no disponible: "+e.message;
+ }
+}
+
+async function login(e){
+ e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;
+ try{let d=await apiLogin($("username").value.trim(),$("password").value);token=d.token;sessionStorage.setItem("glory_token",token);$("password").value="";await boot()}
+ catch(err){$("loginError").textContent=err.message}
+ finally{$("loginBtn").disabled=false}
+}
+async function apiLogin(username,password){
+ const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({username,password})});
+ let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||"No se pudo iniciar sesión");return d;
+}
+function logout(show=true){token="";currentUser=null;sessionStorage.removeItem("glory_token");$("app").classList.add("hidden");$("login").classList.remove("hidden");if(show)notify("Sesión cerrada")}
+async function boot(){
+ try{
+  const d=await api("/api/auth/me");currentUser=d.user||d;
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");
+  const owner=currentUser.role==="owner";
+  $("who").textContent=(currentUser.username||"Usuario")+" · "+(owner?"Propietario":"Usuario");
+  $("statUser").textContent=currentUser.username||"—";
+  $("statCredits").textContent=owner?"∞":number(currentUser.credits);
+  $("statRole").textContent=owner?"PROPIETARIO":"USUARIO";
+  $("adminTab").classList.toggle("hidden",!owner);
+  $("accountsTab").classList.toggle("hidden",!owner);
+  await refreshAll();
+ }catch(e){logout(false);$("loginError").textContent=e.message}
+}
+function showTab(name,btn){
+ document.querySelectorAll("main>section[id^='tab-']").forEach(x=>x.classList.add("hidden"));
+ $("tab-"+name).classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");
+ if(name==="squads"){loadGroups();loadActive()}if(name==="history")loadHistory();if(name==="transactions")loadTransactions();if(name==="admin")loadUsers();if(name==="accounts")loadAccounts();
+}
+async function refreshAll(){try{await bootData()}catch(e){notify(e.message)}}
+async function bootData(){
+ const d=await api("/api/auth/me");currentUser=d.user||d;
+ $("statCredits").textContent=currentUser.role==="owner"?"∞":number(currentUser.credits);
+ const a=await api("/api/squads/active"+(currentUser.role==="owner"?"?scope=all":""));
+ const squads=a.squads||[];
+ const pool=d.bot_pool;
+ $("statActive").textContent=number(pool ? pool.live_workers : squads.filter(s=>s.worker_live).length);
+ $("statPoolDetail").textContent=pool
+  ? `${number(pool.live_bots_reported)} bots reportados · ${number(pool.idle)} libres · ${number(pool.busy)} asignados · ${number(pool.stale_active_records)} registros sin worker`
+  : "Estado de workers locales";
+ renderSquads(squads,$("homeActive"),true);
+}
+function renderSquads(rows,target,compact=false){
+ if(!rows.length){target.innerHTML='<div class="empty">No hay escuadras activas.</div>';return}
+ target.innerHTML=rows.map(s=>{
+  let savedCount=0;
+  try{savedCount=JSON.parse(s.bot_uids||"[]").length}catch(e){}
+  const actions=compact?"":`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" onclick="stopSquad(${Number(s.id)})">Detener escuadra</button></div>`;
+  return `<div class="item"><div class="row"><b>Escuadra #${esc(s.id)}</b>${status(s.status)}</div><div class="muted">${s.worker_live?"WORKER VIVO EN ESTE SERVIDOR":"SIN WORKER LOCAL · ESTADO GUARDADO"}</div><div class="muted">Clan ${esc(s.clan_id)} · ${esc(s.region)} · ${number(s.matches_played)} partidas acumuladas</div><div class="muted">Bots reportados por motor: ${number(s.bots_active)}</div><div class="muted">Gloria acumulada: ${number(s.glory_earned)}</div>${actions}</div>`;
+ }).join("");
+}
+async function loadGroups(){
+ // This archive version has no group-reservation API. Keep the legacy panel hidden
+ // rather than presenting controls that cannot be fulfilled by the server.
+ $("groupPanel").classList.add("hidden");
+ return;
+ try{
+  const d=await api("/api/squads/groups");
+  const rows=d.groups||[];
+  $("groupsList").innerHTML=rows.length?rows.map(g=>{
+   const canStart=["pending","waiting_accounts"].includes(g.status);
+   const accounts=(g.accounts||[]).map(a=>{
+    return `<div class="item">
+      <div class="row"><b>Cuenta ${number(a.number)} · UID ${esc(a.uid)}</b>
+      <span class="pill ${a.status==="ERROR"?"bad":"running"}">${esc(a.status)}</span></div>
+      <div class="muted">Región: ${esc(a.region)}</div>
+      ${a.error?`<div class="muted">Error: ${esc(a.error)}</div>`:""}
+     </div>`;
+   }).join("");
+   return `<div class="item">
+    <div class="row"><b>Grupo #${number(g.id)}</b>${status(g.status)}</div>
+    <div class="muted">Clan ${esc(g.clan_id)} · Región ${esc(g.region)}</div>
+    ${g.error?`<div class="muted">Aviso: ${esc(g.error)}</div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+     ${canStart?`<button class="btn" onclick="activateGroup(${Number(g.id)})">ENCENDER GRUPO</button>`:""}
+     ${canStart?`<button class="btn red" onclick="stopSquad(${Number(g.id)})">CANCELAR GRUPO</button>`:""}
+    </div>
+    ${accounts}
+   </div>`;
+  }).join(""):'<div class="empty">No hay grupos reservados pendientes o activos.</div>';
+ }catch(e){$("groupsList").textContent=e.message}
+}
+async function activateGroup(id){
+ if(!confirm("¿Encender las cuatro cuentas del grupo #"+id+"? Las que ya estén conectadas o transferidas no se reiniciarán."))return;
+ try{
+  notify("Solicitando encendido de las cuatro cuentas...");
+  await api("/api/squads/group/activate","POST",{squad_id:id});
+  await loadGroups();
+  notify("Grupo solicitado. Esperando las cuatro conexiones.");
+ }catch(e){notify(e.message);await loadGroups()}
+}
+async function loadActive(){try{let d=await api("/api/squads/active"+(currentUser.role==="owner"?"?scope=all":""));renderSquads(d.squads||[],$("activeList"))}catch(e){$("activeList").textContent=e.message}}
+async function loadHistory(){try{let d=await api("/api/squads/history");let rows=d.squads||[];$("historyList").innerHTML=rows.length?rows.map(s=>`<div class="item"><div class="row"><b>Escuadra #${esc(s.id)} · Clan ${esc(s.clan_id)}</b>${status(s.status)}</div><div class="muted">${esc(s.region)} · Creada: ${date(s.created_at)} · Finalizada: ${date(s.ended_at)}</div><div class="muted">Gloria acumulada ${number(s.glory_earned)} · Partidas acumuladas ${number(s.matches_played)}</div></div>`).join(""):'<div class="empty">Todavía no hay historial.</div>'}catch(e){$("historyList").textContent=e.message}}
+async function loadTransactions(){try{let d=await api("/api/transactions");let rows=d.transactions||[];$("transactionsList").innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Descripción</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${date(t.created_at)}</td><td>${esc(t.type)}</td><td>${number(t.amount)}</td><td>${esc(t.description)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No hay movimientos registrados.</div>'}catch(e){$("transactionsList").textContent=e.message}}
+async function pauseSquad(id){if(!confirm("La escuadra #"+id+" terminará su intento de partida actual y después desconectará los bots. ¿Solicitar pausa?"))return;try{notify("Esperando que termine el intento actual...");let d=await api("/api/squads/pause","POST",{squad_id:id});if(d.status!=="paused")throw Error("El servidor no confirmó la pausa");notify("Escuadra #"+id+" pausada. Cuentas reservadas.");await refreshAll();await loadActive()}catch(e){notify(e.message)}}
+async function resumeSquad(id){
+ if(!confirm("La escuadra #"+id+" volverá a conectar las mismas cuatro cuentas y continuará en su clan original, conservando sus partidas y gloria. ¿Reanudar?"))return;
+ try{
+  notify("Validando las cuatro cuentas originales...");
+  let d=await api("/api/squads/resume","POST",{squad_id:id});
+  if(!d.ok||d.status!=="starting")throw Error("El servidor no confirmó el inicio de la reanudación");
+  notify("Reanudación solicitada para la escuadra #"+id);
+  await refreshAll();
+  await loadActive();
+ }catch(e){notify(e.message)}
+}
+async function stopSquad(id){if(!confirm("¿Detener definitivamente la escuadra #"+id+"?"))return;try{await api("/api/squads/stop","POST",{squad_id:id});notify("Solicitud de detención enviada");await refreshAll();await loadActive()}catch(e){notify(e.message)}}
+$("loginForm").addEventListener("submit",login);
+$("launchForm").addEventListener("submit",async e=>{
+ e.preventDefault();let b=$("launchBtn");b.disabled=true;
+ try{let d=await api("/api/squads/launch","POST",{clan_id:$("clan").value.trim(),region:$("region").value,bot_prefix:$("prefix").value.trim()});notify("Grupo creado y cuatro cuentas reservadas: #"+(d.squad?.id??""));await refreshAll();showTab("squads",document.querySelector('[data-tab="squads"]'))}
+ catch(err){notify(err.message)}finally{b.disabled=false}
+});
+
+let accountRows = [];
+let selectedAccountUids = new Set();
+
+function renderAccounts(){
+ const query=($("accountSearch").value||"").trim().toLowerCase();
+ const rows=accountRows.filter(a=>a.uid.toLowerCase().includes(query));
+ $("accountCount").textContent=number(accountRows.length)+" cuentas · "+number(rows.length)+" visibles";
+ $("accountSelectedCount").textContent=number(selectedAccountUids.size)+" seleccionadas";
+ $("deleteAccountsBtn").disabled=selectedAccountUids.size===0;
+
+ $("accountsList").innerHTML=rows.length?rows.map(a=>{
+  const checked=selectedAccountUids.has(a.uid)?"checked":"";
+  const locked=a.reserved;
+  const detail=locked
+   ?"Reservada por grupo/escuadra: "+(a.squads||[]).map(x=>"#"+x).join(", ")+". Puedes eliminarla, pero la escuadra podría no reanudarse."
+   :"Disponible para asignación";
+
+  return `<div class="item">
+   <div class="row">
+    <label style="display:flex;gap:9px;align-items:center;min-width:0">
+     <input type="checkbox" ${checked}
+      onchange="toggleAccountSelection('${esc(a.uid)}',this.checked)">
+     <b>UID ${esc(a.uid)}</b>
+    </label>
+    <span class="pill ${locked?"paused":"running"}">${locked?"RESERVADA":"DISPONIBLE"}</span>
+   </div>
+   <div class="muted">${esc(detail)}</div>
+  </div>`;
+ }).join(""):'<div class="empty">No hay cuentas que coincidan.</div>';
+}
+
+function toggleAccountSelection(uid,checked){
+ if(checked)selectedAccountUids.add(uid);
+ else selectedAccountUids.delete(uid);
+ renderAccounts();
+}
+
+function selectVisibleAccounts(){
+ const query=($("accountSearch").value||"").trim().toLowerCase();
+ accountRows.filter(a=>a.uid.toLowerCase().includes(query))
+  .forEach(a=>selectedAccountUids.add(a.uid));
+ renderAccounts();
+}
+
+async function loadAccounts(){
+ if(!currentUser||currentUser.role!=="owner")return;
+ $("accountsList").textContent="Cargando cuentas...";
+ try{
+  const d=await api("/api/accounts");
+  accountRows=d.accounts||[];
+  const valid=new Set(accountRows.map(a=>a.uid));
+  selectedAccountUids=new Set([...selectedAccountUids].filter(uid=>valid.has(uid)));
+  renderAccounts();
+ }catch(e){
+  $("accountsList").textContent=e.message;
+  $("accountCount").textContent="No se pudo cargar la lista";
+ }
+}
+
+async function deleteSelectedAccounts(){
+ const uids=[...selectedAccountUids];
+ if(!uids.length)return;
+ const reservedCount=accountRows.filter(a=>a.reserved&&uids.includes(a.uid)).length;
+ const warning=reservedCount
+  ?"\\n\\nATENCIÓN: "+reservedCount+" cuenta(s) están reservadas. Las escuadras asociadas podrían no poder reanudarse."
+  :"";
+ if(!confirm("Se eliminarán "+uids.length+" cuenta(s) de accounts.json."+warning+"\\n\\nSe creará un respaldo automático. El historial de escuadras no se borrará. ¿Continuar?"))return;
+
+ $("deleteAccountsBtn").disabled=true;
+ try{
+  const d=await api("/api/accounts/delete","POST",{uids});
+  selectedAccountUids.clear();
+  notify("Eliminadas: "+number(d.deleted)+". Restantes: "+number(d.remaining)+". Respaldo creado.");
+  await loadAccounts();
+  await refreshAll();
+ }catch(e){
+  notify(e.message);
+  await loadAccounts();
+ }
+}
+
+
+async function loadUsers(){try{let d=await api("/api/owner/users");let rows=d.users||[];$("usersList").innerHTML=rows.length?`<table><thead><tr><th>ID</th><th>Usuario</th><th>Rol</th><th>Créditos</th><th>Activas</th><th>Gloria</th><th>Estado</th></tr></thead><tbody>${rows.map(u=>`<tr><td>${number(u.id)}</td><td>${esc(u.username)}</td><td>${esc(u.role)}</td><td>${number(u.credits)}</td><td>${number(u.active_squads)}</td><td>${number(u.total_glory)}</td><td>${u.banned?"Bloqueado":"Activo"}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No hay usuarios.</div>'}catch(e){$("usersList").textContent=e.message}}
+$("createUserForm").addEventListener("submit",async e=>{e.preventDefault();try{let d=await api("/api/owner/create-user","POST",{username:$("newUsername").value.trim(),password:$("newPassword").value,credits:Number($("newCredits").value)});notify("Usuario creado: "+d.user.username);$("createUserForm").reset();$("newCredits").value="0";await loadUsers()}catch(err){notify(err.message)}});
+$("creditForm").addEventListener("submit",async e=>{e.preventDefault();try{let delta=Number($("creditDelta").value);if(!delta)throw Error("El ajuste no puede ser cero");await api("/api/owner/credits","POST",{user_id:Number($("creditUserId").value),delta});notify("Créditos actualizados");$("creditForm").reset();await loadUsers()}catch(err){notify(err.message)}});
+if(token)boot();else autoLocalLogin();
+</script>
+</body>
+</html>
